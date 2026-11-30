@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Ficha del juego (pantalla 5). Recibe: game, reviews, average y reviewForm. -->
+<head th:replace="~{fragments/layout :: head('Ficha del juego')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h1 th:text="${game.titulo}">Título</h1>
+    <p class="text-secondary">
+        <span th:text="${game.desarrollador}">Desarrollador</span> ·
+        <span th:text="${game.plataforma}">Plataforma</span>
+    </p>
+    <p th:if="${average != null}">Nota media: <strong th:text="${#numbers.formatDecimal(average, 1, 1)}">4,5</strong></p>
+    <p th:text="${game.descripcion}">Descripción</p>
+    <!-- Pendiente (tareas 3.5 y 3.7): bloque «En tu biblioteca» y formulario de valoración con reviewForm. -->
+    <h2 class="h5 mt-4">Reseñas</h2>
+    <div th:each="review : ${reviews}" class="border-bottom py-2">
+        <strong th:text="${review.user.username}">usuario</strong>
+        <span th:text="${review.puntuacion} + '/5'">5/5</span>
+        <div th:text="${review.comentario}">Comentario</div>
+    </div>
+    <p th:if="${#lists.isEmpty(reviews)}" class="text-secondary">Este juego todavía no tiene reseñas.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

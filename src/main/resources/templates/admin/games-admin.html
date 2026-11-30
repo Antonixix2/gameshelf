@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Gestión de juegos (pantalla 8). Recibe: games. Pendiente (tarea 3.8): editar y borrar. -->
+<head th:replace="~{fragments/layout :: head('Gestión de juegos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h3">Gestión de juegos</h1>
+        <a class="btn btn-primary" th:href="@{/admin/games/new}">+ Nuevo juego</a>
+    </div>
+    <table class="table">
+        <thead><tr><th>ID</th><th>Título</th><th>Plataforma</th></tr></thead>
+        <tbody>
+        <tr th:each="game : ${games}">
+            <td th:text="${game.id}">1</td><td th:text="${game.titulo}">Título</td><td th:text="${game.plataforma}">PC</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

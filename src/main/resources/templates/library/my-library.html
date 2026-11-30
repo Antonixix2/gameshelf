@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Mi biblioteca (pantalla 6). Recibe: entries. Pendiente (tarea 3.5): pestañas y acciones. -->
+<head th:replace="~{fragments/layout :: head('Mi biblioteca')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h1 class="h3">Mi biblioteca</h1>
+    <table class="table align-middle">
+        <thead><tr><th>Juego</th><th>Estado</th><th>Favorito</th></tr></thead>
+        <tbody>
+        <tr th:each="entry : ${entries}">
+            <td><a th:href="@{/games/{id}(id=${entry.game.id})}" th:text="${entry.game.titulo}">Juego</a></td>
+            <td th:text="${entry.estado}">PENDIENTE</td>
+            <td th:text="${entry.favorito} ? '♥' : '♡'">♡</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(entries)}" class="text-secondary">Tu biblioteca está vacía. <a th:href="@{/games}">Ir al catálogo</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

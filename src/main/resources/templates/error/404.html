@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista de error 404 (pantalla 11). La usan Spring Boot y GlobalExceptionHandler. -->
+<head th:replace="~{fragments/layout :: head('Página no encontrada')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div class="text-center py-5">
+        <div class="display-1 text-secondary">404</div>
+        <h1 class="h3">No hemos encontrado esta página</h1>
+        <p class="text-secondary" th:text="${message} ?: 'Puede que la dirección no sea correcta.'">Mensaje</p>
+        <a class="btn btn-outline-dark" th:href="@{/}">Volver al inicio</a>
+        <a class="btn btn-primary" th:href="@{/games}">Ir al catálogo</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

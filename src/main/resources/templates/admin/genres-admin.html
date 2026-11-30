@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Gestión de géneros (pantalla 10). Recibe: genres. Pendiente (tarea 3.9). -->
+<head th:replace="~{fragments/layout :: head('Gestión de géneros')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h1 class="h3">Gestión de géneros</h1>
+    <ul class="list-group">
+        <li class="list-group-item" th:each="genre : ${genres}" th:text="${genre.nombre}">Género</li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

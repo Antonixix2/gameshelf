@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista de error 500 (pantalla 11). -->
+<head th:replace="~{fragments/layout :: head('Error del servidor')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div class="text-center py-5">
+        <div class="display-1 text-secondary">500</div>
+        <h1 class="h3">Algo ha fallado</h1>
+        <p class="text-secondary">Ha ocurrido un error inesperado. Inténtalo de nuevo más tarde.</p>
+        <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

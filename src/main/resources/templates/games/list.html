@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Catálogo (pantalla 4). Recibe: games y q. Pendiente (tarea 3.3): filtros y paginación. -->
+<head th:replace="~{fragments/layout :: head('Catálogo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h1 class="h3">Catálogo</h1>
+    <form th:action="@{/games}" method="get" class="d-flex gap-2 my-3">
+        <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Título…">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+    </form>
+    <div class="row g-3">
+        <div class="col-6 col-md-4" th:each="game : ${games}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <a class="fw-bold" th:href="@{/games/{id}(id=${game.id})}" th:text="${game.titulo}">Título</a>
+                    <div class="small text-secondary" th:text="${game.plataforma}">Plataforma</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(games)}" class="text-secondary">No hay juegos que coincidan con la búsqueda.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

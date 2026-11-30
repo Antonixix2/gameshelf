@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Inicio (pantalla 1). Recibe: games (destacados) y genres. -->
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <section class="p-5 mb-4 bg-light border rounded text-center">
+        <h1>Tu biblioteca de videojuegos, organizada</h1>
+        <form th:action="@{/games}" method="get" class="d-flex gap-2 justify-content-center mt-3">
+            <input class="form-control w-50" type="search" name="q" placeholder="Buscar un juego por título…">
+            <button class="btn btn-primary" type="submit">Buscar</button>
+        </form>
+    </section>
+    <h2 class="h4">Juegos destacados</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3" th:each="game : ${games}">
+            <a class="card h-100 text-decoration-none" th:href="@{/games/{id}(id=${game.id})}">
+                <div class="card-body"><span class="fw-bold" th:text="${game.titulo}">Título</span></div>
+            </a>
+        </div>
+        <p th:if="${#lists.isEmpty(games)}" class="text-secondary">Todavía no hay juegos en el catálogo.</p>
+    </div>
+    <h2 class="h4">Explorar por género</h2>
+    <a class="btn btn-outline-dark btn-sm rounded-pill me-1 mb-1" th:each="genre : ${genres}"
+       th:href="@{/games(genre=${genre.id})}" th:text="${genre.nombre}">Género</a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

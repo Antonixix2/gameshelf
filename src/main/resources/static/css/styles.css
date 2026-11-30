@@ -1,0 +1,10 @@
+/* Estilos propios de GameShelf. Bootstrap 5 se carga desde CDN en fragments/layout.html. */
+:root {
+    --gs-primary: #2f6fde;
+}
+
+.game-cover {
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #eceef1;
+}

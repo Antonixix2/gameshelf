@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Favoritos (pantalla 7). Recibe: entries (solo favoritos). -->
+<head th:replace="~{fragments/layout :: head('Favoritos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h1 class="h3">Mis favoritos</h1>
+    <ul>
+        <li th:each="entry : ${entries}"><a th:href="@{/games/{id}(id=${entry.game.id})}" th:text="${entry.game.titulo}">Juego</a></li>
+    </ul>
+    <p th:if="${#lists.isEmpty(entries)}" class="text-secondary">Todavía no tienes favoritos.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

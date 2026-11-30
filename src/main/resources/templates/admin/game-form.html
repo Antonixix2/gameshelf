@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Vista Formulario de juego (pantalla 9). Recibe: gameForm y genres. Pendiente (tarea 3.8): guardar. -->
+<head th:replace="~{fragments/layout :: head('Formulario de juego')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h1 class="h3">Nuevo juego</h1>
+    <form th:object="${gameForm}" method="post">
+        <label class="form-label">Título *</label>
+        <input class="form-control" th:field="*{titulo}">
+        <label class="form-label mt-2">Desarrollador</label>
+        <input class="form-control" th:field="*{desarrollador}">
+        <label class="form-label mt-2">Géneros *</label>
+        <div th:each="genre : ${genres}" class="form-check">
+            <input class="form-check-input" type="checkbox" th:field="*{generoIds}" th:value="${genre.id}">
+            <label class="form-check-label" th:text="${genre.nombre}">Género</label>
+        </div>
+        <a class="btn btn-outline-dark mt-3" th:href="@{/admin/games}">Cancelar</a>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
