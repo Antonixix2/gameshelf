@@ -86,6 +86,24 @@ gameshelf/
         └── resources/            Configuración del perfil test (H2)
 ```
 
+## Pantalla CRUD: gestión de juegos
+
+Ruta `/admin/games` (solo `ROLE_ADMIN`). Una sola página que trabaja con la API REST
+`/api/admin/games` mediante AJAX (`static/js/admin-games.js`), sin recargar:
+
+| Operación | Interfaz | API |
+|-----------|----------|-----|
+| Consultar | Tabla con búsqueda, filtros por género y plataforma, orden por columnas y paginación | `GET /api/admin/games` |
+| Crear | Formulario en ventana modal | `POST /api/admin/games` |
+| Modificar | Botón *Editar*: carga los datos actuales en el formulario | `PUT /api/admin/games/{id}` |
+| Eliminar | Botón *Eliminar* con ventana de confirmación | `DELETE /api/admin/games/{id}` |
+
+- **Validación** en el navegador y en el servidor (`GameForm`): campos obligatorios, longitudes,
+  formato de URL de portada, rango de fechas y título no repetido en la misma plataforma.
+- **Errores** en JSON (`ApiExceptionHandler`): cada mensaje aparece junto a su campo.
+- **Seguridad**: solo administradores; token CSRF en todas las peticiones que modifican datos.
+- **Pruebas**: `GameServiceImplTest` (unitarias) y `GameAdminRestControllerTest` (integración con H2).
+
 ## Estado
 
 Esqueleto de la arquitectura: las capas, entidades, rutas de lectura y vistas básicas están creadas.

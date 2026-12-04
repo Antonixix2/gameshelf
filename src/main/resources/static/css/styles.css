@@ -8,3 +8,115 @@
     object-fit: cover;
     background: #eceef1;
 }
+
+/* ---------- Panel de administración: gestión de juegos ---------- */
+
+/* Solo desplazamiento horizontal (en móvil); evita una barra vertical por 1px de borde */
+.admin-table-wrap {
+    overflow-y: hidden;
+}
+
+.admin-table th {
+    white-space: nowrap;
+    font-size: .875rem;
+}
+
+.admin-table .cover-col {
+    width: 64px;
+}
+
+/* Miniatura de portada (tabla y vista previa del formulario) */
+.cover-thumb {
+    width: 44px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: .25rem;
+    background: #eceef1;
+    border: 1px solid #dee2e6;
+}
+
+.cover-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #adb5bd;
+}
+
+#cover-preview {
+    width: 72px;
+    flex-shrink: 0;
+}
+
+/* Cabeceras ordenables: botón que ocupa toda la celda, con flecha según el orden */
+.sort-btn {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.sort-btn::after {
+    content: "↕";
+    font-size: .75em;
+    opacity: .35;
+}
+
+th[aria-sort="ascending"] .sort-btn::after {
+    content: "▲";
+    opacity: 1;
+}
+
+th[aria-sort="descending"] .sort-btn::after {
+    content: "▼";
+    opacity: 1;
+}
+
+th.sorted {
+    color: var(--gs-primary);
+}
+
+.sort-btn:focus-visible {
+    outline: 2px solid var(--gs-primary);
+    outline-offset: 2px;
+    border-radius: .2rem;
+}
+
+/* Casillas de géneros en columnas que se adaptan al ancho */
+.genre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: .25rem 1rem;
+    padding: .5rem .75rem;
+    border: 1px solid #dee2e6;
+    border-radius: .375rem;
+}
+
+.genre-grid.is-invalid {
+    border-color: var(--bs-form-invalid-border-color, #dc3545);
+}
+
+/* Fila recién creada o editada: se resalta un momento */
+@keyframes row-flash {
+    from { background-color: rgba(47, 111, 222, .18); }
+    to   { background-color: transparent; }
+}
+
+.row-flash > td {
+    animation: row-flash 2.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .row-flash > td {
+        animation: none;
+    }
+}
+
+/* En móvil, los botones de acción se apilan para que sean fáciles de pulsar */
+@media (max-width: 575.98px) {
+    .admin-table td:last-child .btn {
+        display: block;
+        width: 100%;
+        margin: 0 0 .25rem 0 !important;
+    }
+}

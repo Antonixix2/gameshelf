@@ -5,6 +5,9 @@ import com.gameshelf.model.Game;
 import com.gameshelf.model.User;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Repositorio de LibraryEntry (capa de persistencia).
@@ -18,4 +21,9 @@ List<LibraryEntry> findByUserOrderByFechaAnadidoDesc(User user);
 List<LibraryEntry> findByUserAndFavoritoTrue(User user);
 
 boolean existsByUserAndGame(User user, Game game);
+
+/** Borra las filas de este juego (se usa antes de eliminar el juego del catálogo). */
+@Modifying
+@Query("delete from LibraryEntry x where x.game.id = :gameId")
+void deleteByGameId(@Param("gameId") Long gameId);
 }

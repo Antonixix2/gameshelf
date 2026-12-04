@@ -1,23 +1,221 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<!-- Vista Gestión de juegos (pantalla 8). Recibe: games. Pendiente (tarea 3.8): editar y borrar. -->
+<!--
+  Vista Gestión de juegos (pantallas 8 y 9 del diseño). Recibe: genres, fechaMin y fechaMax.
+  Pantalla CRUD completa en una sola página:
+    - READ:   tabla con búsqueda, filtros, orden por columnas y paginación.
+    - CREATE / UPDATE: formulario en ventana modal, con validación en el navegador y en el servidor.
+    - DELETE: ventana modal de confirmación.
+  Los datos se piden a la API REST /api/admin/games con JavaScript (js/admin-games.js), sin recargar la página.
+-->
 <head th:replace="~{fragments/layout :: head('Gestión de juegos')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container">
-    <div class="d-flex justify-content-between align-items-center">
-        <h1 class="h3">Gestión de juegos</h1>
-        <a class="btn btn-primary" th:href="@{/admin/games/new}">+ Nuevo juego</a>
+
+<main class="container" id="admin-games"
+      th:attr="data-api=@{/api/admin/games},data-detail-url=@{/games/}">
+
+    <!-- Cabecera -->
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 mb-0">Gestión de juegos</h1>
+            <p class="text-secondary small mb-0">
+                <span id="total-label" aria-live="polite">Cargando…</span>
+            </p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-new">
+            <span aria-hidden="true">+</span> Nuevo juego
+        </button>
     </div>
-    <table class="table">
-        <thead><tr><th>ID</th><th>Título</th><th>Plataforma</th></tr></thead>
-        <tbody>
-        <tr th:each="game : ${games}">
-            <td th:text="${game.id}">1</td><td th:text="${game.titulo}">Título</td><td th:text="${game.plataforma}">PC</td>
-        </tr>
-        </tbody>
-    </table>
+
+    <!-- Búsqueda y filtros -->
+    <form id="filters" class="card card-body mb-3 shadow-sm" role="search" autocomplete="off">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-lg-4">
+                <label for="f-q" class="form-label small fw-semibold mb-1">Buscar</label>
+                <input type="search" id="f-q" name="q" class="form-control" maxlength="100"
+                       placeholder="Título o desarrollador…">
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <label for="f-genre" class="form-label small fw-semibold mb-1">Género</label>
+                <select id="f-genre" name="genreId" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.nombre}">Género</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="f-platform" class="form-label small fw-semibold mb-1">Plataforma</label>
+                <select id="f-platform" name="plataforma" class="form-select">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 col-lg-1">
+                <label for="f-size" class="form-label small fw-semibold mb-1">Mostrar</label>
+                <select id="f-size" name="size" class="form-select">
+                    <option>5</option>
+                    <option selected>10</option>
+                    <option>20</option>
+                    <option>50</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 col-lg-2 d-grid">
+                <button type="reset" class="btn btn-outline-dark" id="btn-clear">Limpiar filtros</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Listado -->
+    <div class="card shadow-sm">
+        <div class="table-responsive admin-table-wrap">
+            <table class="table table-hover align-middle mb-0 admin-table">
+                <caption class="visually-hidden">Juegos del catálogo. Pulsa una cabecera para ordenar.</caption>
+                <thead class="table-light">
+                <tr>
+                    <th scope="col" class="d-none d-lg-table-cell cover-col">Portada</th>
+                    <th scope="col" data-sort="titulo"><button type="button" class="sort-btn">Título</button></th>
+                    <th scope="col" data-sort="desarrollador" class="d-none d-md-table-cell"><button type="button" class="sort-btn">Desarrollador</button></th>
+                    <th scope="col" data-sort="plataforma"><button type="button" class="sort-btn">Plataforma</button></th>
+                    <th scope="col" data-sort="fechaLanzamiento" class="d-none d-sm-table-cell"><button type="button" class="sort-btn">Lanzamiento</button></th>
+                    <th scope="col" class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="games-body">
+                <tr><td colspan="6" class="text-center py-5 text-secondary">
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Cargando juegos…
+                </td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <span class="small text-secondary" id="range-label"></span>
+            <nav aria-label="Paginación de juegos">
+                <ul class="pagination pagination-sm mb-0" id="pagination"></ul>
+            </nav>
+        </div>
+    </div>
+
+    <noscript>
+        <div class="alert alert-warning mt-3">Esta pantalla necesita JavaScript activado.</div>
+    </noscript>
 </main>
+
+<!-- Ventana modal: alta y edición -->
+<div class="modal fade" id="game-modal" tabindex="-1" aria-labelledby="game-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <form class="modal-content" id="game-form" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="game-modal-title">Nuevo juego</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger d-none" id="form-alert" role="alert"></div>
+                <input type="hidden" name="id">
+                <p class="small text-secondary">Los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label for="g-titulo" class="form-label">Título <span class="text-danger">*</span></label>
+                        <input id="g-titulo" name="titulo" class="form-control" required minlength="2" maxlength="150"
+                               aria-describedby="g-titulo-error">
+                        <div class="invalid-feedback" id="g-titulo-error"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="g-plataforma" class="form-label">Plataforma <span class="text-danger">*</span></label>
+                        <input id="g-plataforma" name="plataforma" class="form-control" required maxlength="100"
+                               list="platform-options" placeholder="PC, PS5, Switch…" aria-describedby="g-plataforma-error">
+                        <datalist id="platform-options"></datalist>
+                        <div class="invalid-feedback" id="g-plataforma-error"></div>
+                    </div>
+                    <div class="col-md-8">
+                        <label for="g-desarrollador" class="form-label">Desarrollador <span class="text-danger">*</span></label>
+                        <input id="g-desarrollador" name="desarrollador" class="form-control" required minlength="2" maxlength="100"
+                               aria-describedby="g-desarrollador-error">
+                        <div class="invalid-feedback" id="g-desarrollador-error"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="g-fecha" class="form-label">Fecha de lanzamiento</label>
+                        <input id="g-fecha" name="fechaLanzamiento" type="date" class="form-control"
+                               th:min="${fechaMin}" th:max="${fechaMax}" aria-describedby="g-fecha-error">
+                        <div class="invalid-feedback" id="g-fecha-error"></div>
+                    </div>
+                    <div class="col-12">
+                        <label for="g-portada" class="form-label">URL de la portada</label>
+                        <div class="d-flex gap-3 align-items-start">
+                            <div class="flex-grow-1">
+                                <input id="g-portada" name="portadaUrl" type="url" class="form-control" maxlength="255"
+                                       placeholder="https://…/portada.jpg" aria-describedby="g-portada-help g-portada-error">
+                                <div class="form-text" id="g-portada-help">Imagen .jpg, .png, .webp o .gif.</div>
+                                <div class="invalid-feedback" id="g-portada-error"></div>
+                            </div>
+                            <img id="cover-preview" class="cover-thumb d-none" alt="Vista previa de la portada">
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <fieldset aria-describedby="g-generos-error">
+                            <legend class="form-label fs-6">Géneros <span class="text-danger">*</span></legend>
+                            <div class="genre-grid" id="g-generos">
+                                <div class="form-check" th:each="genre : ${genres}">
+                                    <input class="form-check-input" type="checkbox" name="generoIds"
+                                           th:id="'g-genre-' + ${genre.id}" th:value="${genre.id}">
+                                    <label class="form-check-label" th:for="'g-genre-' + ${genre.id}"
+                                           th:text="${genre.nombre}">Género</label>
+                                </div>
+                            </div>
+                            <div class="invalid-feedback" id="g-generos-error"></div>
+                        </fieldset>
+                    </div>
+                    <div class="col-12">
+                        <label for="g-descripcion" class="form-label">Descripción</label>
+                        <textarea id="g-descripcion" name="descripcion" class="form-control" rows="4" maxlength="2000"
+                                  aria-describedby="g-descripcion-count g-descripcion-error"></textarea>
+                        <div class="d-flex justify-content-between">
+                            <div class="invalid-feedback" id="g-descripcion-error"></div>
+                            <div class="form-text ms-auto" id="g-descripcion-count">0 / 2000</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btn-save">
+                    <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>
+                    <span class="label">Guardar</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Ventana modal: confirmación de borrado -->
+<div class="modal fade" id="delete-modal" tabindex="-1" aria-labelledby="delete-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="delete-modal-title">Eliminar juego</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">¿Seguro que quieres eliminar <strong id="delete-name">este juego</strong>?</p>
+                <p class="small text-secondary mb-0">
+                    También se quitará de las bibliotecas de los usuarios y se borrarán sus valoraciones.
+                    Esta acción no se puede deshacer.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="btn-confirm-delete">
+                    <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mensajes de confirmación y error -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/admin-games.js}"></script>
 </body>
 </html>
